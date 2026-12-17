@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {heartRate,qtc,bmi,ecgDuration} from './calculators.mjs';
+test('RR 800 ms',()=>assert.equal(heartRate(800),75));
+test('RR 1000 ms',()=>assert.equal(heartRate(1000),60));
+test('QTc RR 1000 ms',()=>assert.deepEqual(qtc(400,1000),{bazett:400,fridericia:400}));
+test('QTc RR 640 ms',()=>{let r=qtc(360,640);assert.ok(Math.abs(r.bazett-450)<1e-8);assert.ok(Math.abs(r.fridericia-417.743)<.01)});
+test('BMI',()=>assert.ok(Math.abs(bmi(70,175)-22.857142857)<1e-8));
+test('ECG speed 25',()=>assert.equal(ecgDuration(5,25),200));
+test('ECG speed 50',()=>assert.equal(ecgDuration(5,50),100));
+test('Invalid input',()=>{for(const n of [0,-1,NaN,Infinity,'800',null]){assert.throws(()=>heartRate(n),RangeError);assert.throws(()=>bmi(n,175),RangeError);assert.throws(()=>bmi(70,n),RangeError);assert.throws(()=>qtc(400,n),RangeError);assert.throws(()=>qtc(n,1000),RangeError);assert.throws(()=>ecgDuration(n,25),RangeError)}assert.throws(()=>ecgDuration(5,30),RangeError);assert.throws(()=>qtc(500,400),RangeError)});
